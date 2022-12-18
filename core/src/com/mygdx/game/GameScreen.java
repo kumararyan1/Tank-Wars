@@ -14,7 +14,7 @@ public class GameScreen extends ScreenAdapter{
 		backgroundImage = new Texture("hills.gif");
 		
 	}
-	
+	//temp
 	@Override
 	public void render(float delta) {
 		ScreenUtils.clear(1, 0, 0, 1);
