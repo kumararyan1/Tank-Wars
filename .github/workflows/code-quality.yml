@@ -1,0 +1,102 @@
+name: Code Quality & Tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+  schedule:
+    - cron: "0 2 * * *" # Daily at 2 AM UTC
+
+jobs:
+  quality-checks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Verify Gradle wrapper
+        run: chmod +x gradlew
+
+      - name: Run Spotless format check
+        run: ./gradlew spotlessCheck
+        continue-on-error: true
+
+      - name: Apply Spotless formatting (if needed)
+        id: spotless
+        run: |
+          ./gradlew spotlessApply
+          if git diff --quiet; then
+            echo "spotless_changes=false" >> $GITHUB_OUTPUT
+          else
+            echo "spotless_changes=true" >> $GITHUB_OUTPUT
+          fi
+        continue-on-error: true
+
+      - name: Compile check
+        run: ./gradlew compileJava
+
+      - name: Comment PR with Spotless changes
+        if: github.event_name == 'pull_request' && steps.spotless.outputs.spotless_changes == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '⚠️ **Spotless formatting detected differences.** Please run `./gradlew spotlessApply` locally and commit the changes.'
+            })
+
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Verify Gradle wrapper
+        run: chmod +x gradlew
+
+      - name: Run tests
+        run: ./gradlew test
+        continue-on-error: true
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            **/build/test-results/
+            **/build/reports/tests/
+
+  dependency-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Verify Gradle wrapper
+        run: chmod +x gradlew
+
+      - name: Check for dependency updates
+        run: ./gradlew dependencyUpdates
+        continue-on-error: true

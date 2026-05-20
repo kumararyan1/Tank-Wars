@@ -1,5 +1,5 @@
 buildscript {
-    
+
 
     repositories {
         mavenLocal()
@@ -9,9 +9,13 @@ buildscript {
         google()
     }
     dependencies {
-        
+
 
     }
+}
+
+plugins {
+    id "com.diffplug.spotless" version "6.25.0"
 }
 
 allprojects {
@@ -41,12 +45,23 @@ allprojects {
 }
 
 subprojects {
+    apply plugin: "com.diffplug.spotless"
+
     configurations.configureEach {
         resolutionStrategy.eachDependency { details ->
             if (details.requested.group == 'org.lwjgl') {
                 details.useVersion lwjglVersion
                 details.because 'LWJGL 3.3.x crashes under Java 24 on macOS ARM64.'
             }
+        }
+    }
+
+    spotless {
+        java {
+            target "src/**/*.java"
+            googleJavaFormat("1.17.0")
+            removeUnusedImports()
+            trimTrailingWhitespace()
         }
     }
 }
