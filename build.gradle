@@ -1,17 +1,21 @@
 buildscript {
-    
+
 
     repositories {
         mavenLocal()
         mavenCentral()
         gradlePluginPortal()
-        maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
+        maven { url = "https://oss.sonatype.org/content/repositories/snapshots/" }
         google()
     }
     dependencies {
-        
+
 
     }
+}
+
+plugins {
+    id "com.diffplug.spotless" version "6.25.0"
 }
 
 allprojects {
@@ -20,7 +24,8 @@ allprojects {
     version = '1.0'
     ext {
         appName = "Tank Stars"
-        gdxVersion = '1.11.0'
+        gdxVersion = '1.14.0'
+        lwjglVersion = '3.4.1'
         roboVMVersion = '2.3.16'
         box2DLightsVersion = '1.5'
         ashleyVersion = '1.7.4'
@@ -33,9 +38,31 @@ allprojects {
         mavenCentral()
         google()
         gradlePluginPortal()
-        maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
-        maven { url "https://oss.sonatype.org/content/repositories/releases/" }
-        maven { url "https://jitpack.io" }
+        maven { url = "https://oss.sonatype.org/content/repositories/snapshots/" }
+        maven { url = "https://oss.sonatype.org/content/repositories/releases/" }
+        maven { url = "https://jitpack.io" }
+    }
+}
+
+subprojects {
+    apply plugin: "com.diffplug.spotless"
+
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.lwjgl') {
+                details.useVersion lwjglVersion
+                details.because 'LWJGL 3.3.x crashes under Java 24 on macOS ARM64.'
+            }
+        }
+    }
+
+    spotless {
+        java {
+            target "src/**/*.java"
+            googleJavaFormat("1.17.0")
+            removeUnusedImports()
+            trimTrailingWhitespace()
+        }
     }
 }
 
