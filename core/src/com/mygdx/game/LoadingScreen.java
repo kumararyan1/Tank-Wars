@@ -8,6 +8,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 public class LoadingScreen extends ScreenAdapter{
 	TankStars game;
 	Texture img;
+	private boolean transitionPending;
 	
 	
 	public LoadingScreen(TankStars game) {
@@ -24,6 +25,10 @@ public class LoadingScreen extends ScreenAdapter{
 
 	@Override
 	public void dispose() {
+		if (img != null) {
+			img.dispose();
+			img = null;
+		}
 		super.dispose();
 	}
 
@@ -34,11 +39,13 @@ public class LoadingScreen extends ScreenAdapter{
 		ScreenUtils.clear(1, 0, 0, 1);
 		game.batch.begin();
 		game.batch.draw(img, 0, 0);
+		game.batch.end();
+
 		if(Gdx.input.isTouched()) {
-			this.dispose();
+			transitionPending = true;
+			dispose();
 			game.setScreen(new HomeScreen(game));
 		}
-		game.batch.end();
 	}
 
 

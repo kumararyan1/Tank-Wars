@@ -9,6 +9,7 @@ public class ChooseTankBScreen extends ScreenAdapter{
 
 	TankStars game;
 	Texture img;
+	private boolean transitionPending;
 
 	public ChooseTankBScreen(TankStars game) {
 		this.game = game;
@@ -20,18 +21,23 @@ public class ChooseTankBScreen extends ScreenAdapter{
 		ScreenUtils.clear(1, 0, 0, 1);
 		game.batch.begin();
 		game.batch.draw(img, 0, 0);
+		game.batch.end();
+
 		if(Gdx.input.isTouched()){
 			if(Gdx.input.getX() > 260 && Gdx.input.getX() < 395 && Gdx.input.getY() > 320 && Gdx.input.getY() < 440 ) {
-				this.dispose();
+				transitionPending = true;
+				dispose();
 				game.setScreen(new ChooseTankAScreen(game));
 			}
 			if(Gdx.input.getX() > 20 && Gdx.input.getX() < 170 && Gdx.input.getY() > 32 && Gdx.input.getY() < 94 ) {
-				this.dispose();
+				transitionPending = true;
+				dispose();
 				game.setScreen(new HomeScreen(game));
 			}
 		}
-		game.batch.end();
-		super.render(delta);
+		if (!transitionPending) {
+			super.render(delta);
+		}
 	}
 
 	@Override
@@ -42,7 +48,10 @@ public class ChooseTankBScreen extends ScreenAdapter{
 
 	@Override
 	public void dispose() {
-		
+		if (img != null) {
+			img.dispose();
+			img = null;
+		}
 		super.dispose();
 	}
 
