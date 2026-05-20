@@ -20,7 +20,8 @@ allprojects {
     version = '1.0'
     ext {
         appName = "Tank Stars"
-        gdxVersion = '1.11.0'
+        gdxVersion = '1.14.0'
+        lwjglVersion = '3.4.1'
         roboVMVersion = '2.3.16'
         box2DLightsVersion = '1.5'
         ashleyVersion = '1.7.4'
@@ -36,6 +37,17 @@ allprojects {
         maven { url = "https://oss.sonatype.org/content/repositories/snapshots/" }
         maven { url = "https://oss.sonatype.org/content/repositories/releases/" }
         maven { url = "https://jitpack.io" }
+    }
+}
+
+subprojects {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.lwjgl') {
+                details.useVersion lwjglVersion
+                details.because 'LWJGL 3.3.x crashes under Java 24 on macOS ARM64.'
+            }
+        }
     }
 }
 

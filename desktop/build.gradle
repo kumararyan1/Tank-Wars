@@ -22,6 +22,7 @@ task run(dependsOn: classes, type: JavaExec) {
         // Required to run on macOS
         jvmArgs += "-XstartOnFirstThread"
     }
+    jvmArgs += "--enable-native-access=ALL-UNNAMED"
 }
 
 task debug(dependsOn: classes, type: JavaExec) {
@@ -31,6 +32,11 @@ task debug(dependsOn: classes, type: JavaExec) {
     workingDir = project.assetsDir
     ignoreExitValue = true
     debug = true
+    if (OperatingSystem.current() == OperatingSystem.MAC_OS) {
+        // Required to run on macOS
+        jvmArgs += "-XstartOnFirstThread"
+    }
+    jvmArgs += "--enable-native-access=ALL-UNNAMED"
 }
 
 task dist(type: Jar) {
