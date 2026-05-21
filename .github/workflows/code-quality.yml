@@ -5,8 +5,8 @@ on:
     branches: [main, dev]
   pull_request:
     branches: [main, dev]
-  schedule:
-    - cron: "0 2 * * *" # Daily at 2 AM UTC
+  # schedule:
+  #   - cron: "0 2 * * *" # Daily at 2 AM UTC
 
 jobs:
   quality-checks:
